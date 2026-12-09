@@ -8,6 +8,10 @@ as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- The Wolfram pin moves from v0.49.0 to v0.57.0, the newest Wolfram release, in CI, the release check and the flow check. ([#157](https://github.com/ewanc26/indigo/issues/157))
+
 ## [0.21.0] - 2026-11-28
 
 ### Added
