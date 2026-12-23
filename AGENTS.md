@@ -144,6 +144,7 @@ The current UI is intentionally simple. It is a real renderer, not the final cli
 
 When adding graphics:
 
+- keep the `C2D_TargetClear` on every target every frame, even where a layout paints the whole screen: it resets the depth buffer, which hardware does not hand over zeroed;
 - keep allocations bounded;
 - avoid recreating GPU resources every frame;
 - separate layout from drawing;

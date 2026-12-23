@@ -523,9 +523,16 @@ indigo_ui_draw(const indigo_app *app, const indigo_input *input)
 
     C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
 
+    /* The clear is for the depth buffer as much as the colour. Render targets
+     * come from VRAM, which is not zeroed on hardware, and citro2d depth-tests
+     * with GPU_GEQUAL while everything here is drawn at z = 0: a layout's own
+     * full-screen background is rejected wherever a stale depth value is left.
+     * Azahar starts with zeroed VRAM, so it does not show this. */
+    C2D_TargetClear(s_top, C2D_Color32(0, 0, 0, 255));
     C2D_SceneBegin(s_top);
     replay(&s_top_canvas);
 
+    C2D_TargetClear(s_bottom, C2D_Color32(0, 0, 0, 255));
     C2D_SceneBegin(s_bottom);
     replay(&s_bottom_canvas);
 
