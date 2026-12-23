@@ -2,6 +2,7 @@
  * What the jobs do is in the session_*.c files; see session_internal.h. */
 
 #include "atproto/session_internal.h"
+#include "store/file.h"
 
 #if defined(INDIGO_SESSION_REAL)
 
@@ -347,6 +348,10 @@ indigo_session_poll(indigo_session_event *out)
 bool
 indigo_session_has_saved(void)
 {
+    /* Startup asks this before anything loads the file, so recovery from a
+     * power cut has to happen here as well. */
+    indigo_file_recover(g_session.path);
+
     FILE *f = fopen(g_session.path, "rb");
 
     if (!f) {

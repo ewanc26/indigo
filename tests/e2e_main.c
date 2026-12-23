@@ -1990,6 +1990,28 @@ test_notifications(const char *data_dir)
     e2e_pds_free(pds);
 }
 
+/* A power cut can leave only the temporary; startup has to see it. */
+static void
+test_saved_session_recovery(const char *dir)
+{
+    char path[512], part[520];
+    FILE *f;
+
+    snprintf(path, sizeof path, "%s/recover.dat", dir);
+    snprintf(part, sizeof part, "%s.tmp", path);
+    remove(path);
+    f = fopen(part, "wb");
+    CHECK(f != NULL);
+    if (f) {
+        fputs("indigo-session 1\nservice=https://example.test\nsession=x\nend\n", f);
+        fclose(f);
+    }
+    CHECK(indigo_session_start(path));
+    CHECK(indigo_session_has_saved());
+    indigo_session_stop();
+    remove(path);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -2009,6 +2031,7 @@ main(int argc, char **argv)
     test_feeds(argv[1]);
     test_label_settings(argv[1]);
     test_notifications(argv[1]);
+    test_saved_session_recovery(argv[1]);
     indigo_log_shutdown();
 
     printf("%d checks, %d failures\n", checks, failures);

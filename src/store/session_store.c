@@ -28,6 +28,7 @@ indigo_session_store_load(const char *path, indigo_saved_session *out)
     indigo_codec_status decoded;
 
     memset(out, 0, sizeof *out);
+    indigo_file_recover(path);
     st = indigo_file_read(path, buf, sizeof buf, &n);
     if (st != INDIGO_STORE_OK) {
         memset(buf, 0, sizeof buf);
@@ -46,5 +47,5 @@ indigo_session_store_load(const char *path, indigo_saved_session *out)
 indigo_store_status
 indigo_session_store_clear(const char *path)
 {
-    return indigo_file_remove(path);
+    return indigo_file_remove_all(path);
 }

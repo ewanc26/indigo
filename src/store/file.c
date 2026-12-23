@@ -24,13 +24,15 @@ indigo_file_write_atomic(const char *path, const void *data, size_t len)
         remove(tmp);
         return INDIGO_STORE_IO;
     }
-    /* FAT rename will not overwrite on every libc, so clear the target first. */
-    remove(path);
-    if (rename(tmp, path) != 0) {
-        remove(tmp);
-        return INDIGO_STORE_IO;
+    /* A rename that replaces the target is atomic. FAT will not do that on
+     * every libc, and only then is the target cleared first. */
+    if (rename(tmp, path) == 0) {
+        return INDIGO_STORE_OK;
     }
-    return INDIGO_STORE_OK;
+    remove(path);
+    /* The temporary stays on failure: it may now be the only copy, and
+     * a store that calls indigo_file_recover() puts it back. */
+    return rename(tmp, path) == 0 ? INDIGO_STORE_OK : INDIGO_STORE_IO;
 }
 
 indigo_store_status
@@ -57,6 +59,44 @@ indigo_file_read(const char *path, void *buf, size_t cap, size_t *len)
         return INDIGO_STORE_IO;
     }
     return INDIGO_STORE_OK;
+}
+
+void
+indigo_file_recover(const char *path)
+{
+    char tmp[PATH_MAX_STORE];
+    FILE *f;
+
+    if (!path || snprintf(tmp, sizeof tmp, "%s.tmp", path) >= (int) sizeof tmp) {
+        return;
+    }
+    f = fopen(path, "rb");
+    if (f) {
+        fclose(f);
+        return;
+    }
+    rename(tmp, path);
+}
+
+indigo_store_status
+indigo_file_remove_all(const char *path)
+{
+    char side[PATH_MAX_STORE];
+    static const char *const suffixes[] = {".tmp", ".bad"};
+    indigo_store_status status = INDIGO_STORE_OK;
+
+    /* The copies go first: cut short, this must not leave a temporary alone for
+     * indigo_file_recover() to restore. */
+    for (size_t i = 0; i < sizeof suffixes / sizeof suffixes[0]; i++) {
+        if (!path || snprintf(side, sizeof side, "%s%s", path, suffixes[i]) >= (int) sizeof side ||
+            indigo_file_remove(side) != INDIGO_STORE_OK) {
+            status = INDIGO_STORE_IO;
+        }
+    }
+    if (indigo_file_remove(path) != INDIGO_STORE_OK) {
+        status = INDIGO_STORE_IO;
+    }
+    return status;
 }
 
 void
