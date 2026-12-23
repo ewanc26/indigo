@@ -12,6 +12,10 @@ as the release notes.
 
 - The Wolfram pin moves from v0.49.0 to v0.57.0, the newest Wolfram release, in CI, the release check and the flow check. ([#157](https://github.com/ewanc26/indigo/issues/157))
 
+### Fixed
+
+- Both screens are cleared before each frame is drawn. Without that, whatever was left in video memory could hide parts of the picture on a real console, showing as noise or as the previous program's screen. ([#164](https://github.com/ewanc26/indigo/issues/164))
+
 ## [0.21.0] - 2026-11-28
 
 ### Added
