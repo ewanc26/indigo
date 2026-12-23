@@ -2581,6 +2581,29 @@ test_pairing_qr(void)
     CHECK(app.signin.qr_size == 0 && app.signin.pair_url[0] == '\0');
 }
 
+/* The proposed hosted client metadata: what Indigo will ask to be allowed. */
+static void
+test_oauth_client_metadata(void)
+{
+    static char json[8192];
+    FILE *f = fopen("meta/oauth/client-metadata.json", "rb");
+    size_t n;
+
+    CHECK(f != NULL);
+    if (!f) {
+        return;
+    }
+    n = fread(json, 1, sizeof json - 1, f);
+    fclose(f);
+    CHECK(n > 0 && n < sizeof json - 1);
+    json[n] = '\0';
+    CHECK(strstr(json, "\"scope\": \"atproto ") != NULL);
+    CHECK(strstr(json, "blob:image/*") != NULL);
+    CHECK(strstr(json, "transition:") == NULL);
+    CHECK(strstr(json, "\"token_endpoint_auth_method\": \"none\"") != NULL);
+    CHECK(strstr(json, "\"dpop_bound_access_tokens\": true") != NULL);
+}
+
 static void
 test_session_store(void)
 {
@@ -8488,6 +8511,7 @@ main(void)
     test_session_codec();
     test_session_store();
     test_pairing_qr();
+    test_oauth_client_metadata();
     test_settings_defaults_and_clamp();
     test_settings_codec();
     test_settings_store();
