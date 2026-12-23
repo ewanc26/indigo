@@ -17,10 +17,12 @@ App password and OAuth are two flows with different dependencies, so they are tw
 
 | Flow | State | Verification | Needs |
 |---|---|---|---|
-| App password | implemented: handle, app password and a service URL (default `https://bsky.social`); follows the account's own PDS | emulator-verified in Azahar against bsky.social and a custom PDS (see README) | a Bluesky app password |
-| OAuth through a hosted node | implemented: a handle with an empty password runs Wolfram's pairing driver (`wf_oauth_pair_run`), which shows a pairing URL and code, polls the node and hands back a node bearer token | the pairing contract is tested in Wolfram against shared vectors, on the host. Indigo's use of it is not verified on an emulator or hardware | a Wolfram OAuth node (its `oauth-node.md` page) whose URL goes in the service field. bsky.social is not a node, so the default service URL cannot do this |
+| App password (legacy) | implemented: handle, app password and a service URL (default `https://bsky.social`); follows the account's own PDS | emulator-verified in Azahar against bsky.social and a custom PDS (see README) | a Bluesky app password |
+| OAuth through a hosted node | implemented: a handle with an empty password runs Wolfram's pairing driver (`wf_oauth_pair_run`), which shows a pairing URL (as a QR code too) and code, polls the node and hands back a node bearer token | the pairing contract is tested in Wolfram against shared vectors, on the host. Indigo's use of it is not verified on an emulator or hardware; the QR screen is host-tested only | a Wolfram OAuth node (its `oauth-node.md` page) whose URL goes in the service field. bsky.social is not a node, so the default service URL cannot do this |
 
 OAuth here is not the AT Protocol browser flow running on the console. The node holds the OAuth session and DPoP key; the console holds a bearer token for the node. A node outage ends the session, and the account's PDS never sees Indigo directly.
+
+OAuth on the console itself, without a node, is not implemented ([OAUTH.md](OAUTH.md), #166).
 
 The pairing contract (field names, terminal and transient failures, test vectors, no tokens in logs) is Wolfram's, from wolfram#101, and Indigo no longer carries a copy of it. `scripts/check-flow.sh protocol` now allows no raw protocol strings in `src/` at all.
 

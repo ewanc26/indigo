@@ -319,8 +319,12 @@ Use Wolfram's authentication/session functionality where available.
 
 Two sign-in flows exist and are tracked as separate rows in `docs/PARITY.md`; never describe one as covering the other.
 
-- App password: `do_login()`; service URL, handle, app password. Emulator-verified.
+- App password (legacy, kept while OAuth is not possible on the console; never force a sign-out): `do_login()`; service URL, handle, app password. Emulator-verified.
 - OAuth through a hosted Wolfram OAuth node: `do_oauth()`; selected by an empty password. The service URL must be the node. The console holds only the node's bearer token. Not verified on host, emulator or hardware; do not claim otherwise.
+
+While a pairing is in progress `main.c` copies its URL and code into the app each frame (`indigo_app_set_pairing`), which encodes the QR once with `wf_qr_encode`. The code fills the top screen; keep its four-module white border and at least three pixels a module.
+
+OAuth on the console itself is designed in `docs/OAUTH.md` and not implemented. Its scope list is `meta/oauth/client-metadata.json`: a new server call or record type needs a scope there, and `transition:` scopes are never used.
 
 The pairing client is Wolfram's `wf_oauth_pair_run()` (`wolfram/oauth_pairing.h`, wolfram#101). `do_oauth()` supplies only the hooks (`pair_on_code`, `pair_sleep`), which run on the session worker. Never parse pairing responses or name the `uk.ewancroft.oauth.*` methods in Indigo; `scripts/flow-protocol-allow.txt` is empty and must stay so. Wipe the poll result with `wf_oauth_pair_poll_wipe()` on every path. Never log the pair code, a poll URL or the node token; the node's `message` is human text and may be logged.
 
@@ -331,7 +335,9 @@ If credentials are persisted to SDMC:
 - provide sign-out;
 - do not print secrets in logs;
 - treat corrupt session files as recoverable;
-- do not silently replace user data.
+- do not silently replace user data;
+- on sign-out use `indigo_file_remove_all`, so no `.tmp` or `.bad` copy keeps a token;
+- treat SD card access as session access, and say so to users.
 
 ## 13. Networking
 
