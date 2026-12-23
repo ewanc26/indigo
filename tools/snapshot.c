@@ -1204,7 +1204,7 @@ main(int argc, char **argv)
              * judge the densest code a phone is likely to be shown. */
             indigo_app_set_pairing(&app,
                                    "https://pds.example.org/oauth/authorize?client_id=https%3A%2F%2F"
-                                   "croft.click%2Findigo%2Foauth-client-metadata.json&request_uri="
+                                   "croft.click%2Foauth%2Findigo%2Fclient-metadata.json&request_uri="
                                    "urn%3Aietf%3Aparams%3Aoauth%3Arequest_uri%3Areq-"
                                    "0123456789abcdef0123456789abcdef",
                                    "ABCD-1234");
