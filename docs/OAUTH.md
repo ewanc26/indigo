@@ -30,7 +30,7 @@ again from time to time.
 ## The shared contract
 
 The metadata layout, callback page, relay calls, match code and typed string are
-shared with Murmur and Cobalt and defined in Murmur's `docs/oauth.md`
+shared with Murmur and Cobalt and defined in Murmur's console OAuth design
 ([murmur#46](https://github.com/ewanc26/murmur/pull/46), not merged when this
 was written). Indigo follows that document rather than repeating it here.
 Nothing in it is built or deployed yet
