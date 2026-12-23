@@ -27,6 +27,8 @@ typedef struct {
 typedef struct indigo_input indigo_input;
 
 #define INDIGO_SERVICE_MAX 256
+#define INDIGO_PAIR_URL_MAX 512
+#define INDIGO_PAIR_CODE_MAX 64
 #define INDIGO_HANDLE_MAX 256
 #define INDIGO_PASSWORD_MAX 128
 #define INDIGO_STATUS_MAX 192
@@ -175,6 +177,11 @@ typedef struct {
     bool status_is_error;
     /* Handle of the signed-in account, shown on the home screen. */
     char account[INDIGO_HANDLE_MAX];
+    /* A pairing sign-in in progress; all empty otherwise. */
+    char pair_url[INDIGO_PAIR_URL_MAX];
+    char pair_code[INDIGO_PAIR_CODE_MAX];
+    int qr_size; /* 0 when there is no URL or it is too long to encode */
+    uint8_t qr[WF_QR_MAX_SIZE * WF_QR_MAX_SIZE];
 } indigo_signin;
 
 typedef struct {
@@ -536,6 +543,9 @@ void indigo_app_sign_in_succeeded(indigo_app *app, const char *account);
 
 /* Sign-in failed. */
 void indigo_app_sign_in_failed(indigo_app *app, const char *message);
+/* Show (or, with empty strings, clear) a pairing sign-in's address and code.
+ * Cheap to call every frame: the QR code is encoded only when the URL changes. */
+void indigo_app_set_pairing(indigo_app *app, const char *url, const char *code);
 
 /* Signed out. */
 void indigo_app_signed_out(indigo_app *app, const char *message);

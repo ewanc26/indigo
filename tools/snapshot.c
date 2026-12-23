@@ -1068,6 +1068,8 @@ main(int argc, char **argv)
 {
     static const scenario scenarios[] = {
         {"signin", INDIGO_SCREEN_SIGNIN, false, 0, 0, 0, 0, false},
+        {"signin-pairing", INDIGO_SCREEN_SIGNIN, false, 0, 0, 0, 0, false},
+        {"signin-pairing-long", INDIGO_SCREEN_SIGNIN, false, 0, 0, 0, 0, false},
         {"timeline", INDIGO_SCREEN_HOME, false, 0, 0, 1, 0, false},
         {"timeline-scrolled", INDIGO_SCREEN_HOME, false, 0, 0, 1, 4, false},
         {"timeline-loading", INDIGO_SCREEN_HOME, false, 0, 0, 2, 0, false},
@@ -1196,6 +1198,18 @@ main(int argc, char **argv)
         }
         if (s->screen != INDIGO_SCREEN_SIGNIN) {
             strcpy(app.signin.account, "ewancroft.uk");
+        }
+        if (strstr(s->name, "pairing-long")) {
+            /* About the length of a pushed authorisation request's URL, to
+             * judge the densest code a phone is likely to be shown. */
+            indigo_app_set_pairing(&app,
+                                   "https://pds.example.org/oauth/authorize?client_id=https%3A%2F%2F"
+                                   "croft.click%2Findigo%2Foauth-client-metadata.json&request_uri="
+                                   "urn%3Aietf%3Aparams%3Aoauth%3Arequest_uri%3Areq-"
+                                   "0123456789abcdef0123456789abcdef",
+                                   "ABCD-1234");
+        } else if (strstr(s->name, "pairing")) {
+            indigo_app_set_pairing(&app, "https://node.example.org/pair/ABCD-1234", "ABCD-1234");
         }
         fill_timeline(&app.timeline, s->timeline, s->select);
         fill_social(&app, s);

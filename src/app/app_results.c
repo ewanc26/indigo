@@ -3,14 +3,48 @@
 #include "app/app_internal.h"
 #include "atproto/session.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <strings.h>
 #include <wolfram/profile_tab.h>
+#include <wolfram/qr.h>
 
 void
 indigo_app_begin_sign_in(indigo_app *app, const char *status)
 {
     app->signin.phase = INDIGO_PHASE_BUSY;
     indigo_app_set_status(&app->signin, status, false);
+}
+
+void
+indigo_app_set_pairing(indigo_app *app, const char *url, const char *code)
+{
+    indigo_signin *s = &app->signin;
+    uint8_t *m = NULL, *l = NULL;
+    int msize = 0, lsize = 0;
+
+    snprintf(s->pair_code, sizeof s->pair_code, "%s", code);
+    if (strncmp(s->pair_url, url, sizeof s->pair_url - 1) == 0) {
+        return;
+    }
+    snprintf(s->pair_url, sizeof s->pair_url, "%s", url);
+    s->qr_size = 0;
+    if (!url[0] || strlen(url) >= sizeof s->pair_url) {
+        return;
+    }
+    /* Error correction M, unless L draws bigger modules on the top screen. */
+    (void) wf_qr_encode(url, WF_QR_ECC_M, &m, &msize);
+    (void) wf_qr_encode(url, WF_QR_ECC_L, &l, &lsize);
+    if (m && (!l || INDIGO_TOP_HEIGHT / (msize + 8) == INDIGO_TOP_HEIGHT / (lsize + 8))) {
+        memcpy(s->qr, m, (size_t) msize * (size_t) msize);
+        s->qr_size = msize;
+    } else if (l) {
+        memcpy(s->qr, l, (size_t) lsize * (size_t) lsize);
+        s->qr_size = lsize;
+    }
+    free(m);
+    free(l);
 }
 
 void

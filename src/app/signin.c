@@ -193,7 +193,7 @@ indigo_signin_field_label(indigo_field f)
     case INDIGO_FIELD_HANDLE:
         return "Handle or email";
     case INDIGO_FIELD_PASSWORD:
-        return "App password (optional)";
+        return "App password (legacy, optional)";
     case INDIGO_FIELD_COUNT:
         break;
     }

@@ -8,6 +8,31 @@ build_bottom_signin(const indigo_app *app, indigo_canvas *c)
     const indigo_signin *s = &app->signin;
     indigo_rect b = indigo_layout_button_rect(INDIGO_ACTION_SIGN_IN);
 
+    if (s->pair_url[0]) {
+        indigo_line lines[6];
+        int truncated = 0;
+        unsigned n;
+
+        indigo_canvas_text(c, 14, 8, 0.75f, COL_TEXT,
+                           s->qr_size > 0 ? "Scan with your phone" : "Open on your phone");
+        n = indigo_wrap(s->pair_url, 34, lines, 6, &truncated);
+        /* Never ask someone to type an address that is cut off. */
+        indigo_canvas_text(c, 14, 46, 0.55f, COL_TEXT_SOFT, "%s",
+                           s->qr_size > 0 ? (truncated ? "Point its camera at the top screen."
+                                                       : "Point its camera at the top screen, or:")
+                                          : (truncated ? "Address too long. Check the sign-in node."
+                                                       : "Type this address into its browser:"));
+        for (unsigned i = 0; i < n; i++) {
+            indigo_canvas_text(c, 14, 64 + 14.0f * (float) i, 0.45f, COL_TEXT,
+                               "%.*s%s", (int) lines[i].len, s->pair_url + lines[i].start,
+                               truncated && i + 1 == n ? "..." : "");
+        }
+        indigo_canvas_text(c, 14, 152, 0.65f, COL_TEXT, "Pair code: %s", s->pair_code);
+        indigo_canvas_text(c, 14, 184, 0.55f, COL_TEXT_SOFT, "Waiting for your approval...");
+        indigo_canvas_text(c, 14, 212, 0.55f, COL_TEXT_DIM, "START  Exit");
+        return;
+    }
+
     indigo_canvas_text(c, 14, 8, 0.75f, COL_TEXT, "Sign in");
     indigo_layout_field_row(c, INDIGO_ACTION_FIELD_SERVICE, s, INDIGO_FIELD_SERVICE);
     indigo_layout_field_row(c, INDIGO_ACTION_FIELD_HANDLE, s, INDIGO_FIELD_HANDLE);
