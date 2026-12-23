@@ -1,5 +1,5 @@
 {
-  "client_id": "https://croft.click/indigo/oauth-client-metadata.json",
+  "client_id": "https://croft.click/oauth/indigo/client-metadata.json",
   "client_name": "Indigo",
   "client_uri": "https://croft.click",
   "application_type": "native",
@@ -11,7 +11,7 @@
     "code"
   ],
   "redirect_uris": [
-    "https://croft.click/indigo/oauth-callback"
+    "https://croft.click/oauth/indigo/callback"
   ],
   "token_endpoint_auth_method": "none",
   "dpop_bound_access_tokens": true,

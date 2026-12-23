@@ -16,8 +16,9 @@ has got. It is tracked in [#166](https://github.com/ewanc26/indigo/issues/166).
   authorisation request itself. Neither leaves the console.
 - The top screen shows the authorisation address as a QR code. You approve on
   your phone.
-- The answer comes back through a single-use, short-lived relay that the console
-  polls, or you type it in. Without the verifier the code is useless to the relay.
+- The callback page shows a match code to compare with the console's, then sends
+  the answer through a single-use, short-lived relay that the console polls, or
+  shows a string to type. Without the verifier the code is useless to the relay.
 - The console exchanges the code, checks `iss`, `state` and `sub`, and stores
   the refresh token and key. A rotated refresh token is saved before it is used.
 - Signing out revokes at the authorisation server, then deletes the local copy
@@ -25,6 +26,15 @@ has got. It is tracked in [#166](https://github.com/ewanc26/indigo/issues/166).
 
 A public client's session lasts two weeks at most, so you will have to approve
 again from time to time.
+
+## The shared contract
+
+The metadata layout, callback page, relay calls, match code and typed string are
+shared with Murmur and Cobalt and defined in Murmur's `docs/oauth.md`
+([murmur#46](https://github.com/ewanc26/murmur/pull/46), not merged when this
+was written). Indigo follows that document rather than repeating it here.
+Nothing in it is built or deployed yet
+([pkgs#338](https://github.com/ewanc26/pkgs/issues/338)).
 
 ## What Indigo asks for
 
@@ -54,20 +64,18 @@ phone has scanned a console screen yet.
 
 ## Not done
 
-1. Wolfram's OAuth client is not part of its 3DS build (checked at v0.57.0): the
-   sources are left out of embedded builds and DPoP signing uses OpenSSL. Indigo
-   does not carry its own protocol code, so this comes first.
-2. The console clock is local time with no time zone. DPoP proofs need a time
-   the server accepts.
-3. On-device keys wait for an audit of the 3DS random source to finish.
-4. Wolfram's connect timeout is fixed at ten seconds, which may be short for a
+1. Wolfram v0.57.0 leaves its OAuth client out of the 3DS build, and Indigo does
+   not carry its own protocol code. [wolfram#411](https://github.com/ewanc26/wolfram/pull/411)
+   builds it for the 3DS, lets a `wf_agent` run on the session and corrects the
+   DPoP clock from the server's time. It is not merged or released, and nothing
+   in it has run on a console.
+2. On-device keys wait for an audit of the 3DS random source to finish.
+3. Wolfram's connect timeout is fixed at ten seconds, which may be short for a
    first TLS handshake on an old console.
-5. The relay, the callback page and the hosted metadata do not exist yet. What
-   you type as the manual fallback depends on them: finishing needs the code,
-   state and issuer, not the code alone.
-6. Then the Indigo screens: progress, expiry, cancel, manual entry, and revoke
-   on sign-out. The session file's 8 KB payload limit needs checking against a
-   real session with this many scopes.
+4. The relay, the callback page and the hosted metadata are not deployed.
+5. Then the Indigo screens: match code, progress, expiry, cancel, typing the
+   string, and revoke on sign-out. The session file's 8 KB payload limit needs
+   checking against a real session with this many scopes.
 
 The Wii U client does not share Indigo's code. What both can share is Wolfram's
-OAuth client and QR encoder, once the client builds for consoles.
+OAuth client and QR encoder, once a release builds the client for consoles.
