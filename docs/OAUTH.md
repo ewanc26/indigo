@@ -12,6 +12,8 @@ has got. It is tracked in [#166](https://github.com/ewanc26/indigo/issues/166).
   requires. There is no device grant.
 - You type a handle, never a DID. The console finds the account's PDS and
   authorisation server.
+  A handle verified only by a DNS record will not resolve on the console
+  ([wolfram#406](https://github.com/ewanc26/wolfram/issues/406)).
 - The console makes the PKCE verifier and the DPoP key and sends the pushed
   authorisation request itself. Neither leaves the console.
 - The top screen shows the authorisation address as a QR code. You approve on
