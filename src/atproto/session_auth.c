@@ -176,6 +176,15 @@ pair_sleep(unsigned ms, void *userdata)
     svcSleepThread((s64) ms * 1000000LL);
 }
 
+/* Lets START exit without waiting for the pairing to expire: the app joins this
+ * thread on the way out. */
+static int
+pair_cancel(void *userdata)
+{
+    (void) userdata;
+    return g_session.quit;
+}
+
 static void
 clear_pairing(void)
 {
@@ -189,7 +198,7 @@ void
 indigo_session_do_oauth(const indigo_job *j)
 {
     static wf_oauth_pair_poll result;
-    wf_oauth_pair_hooks hooks = {pair_on_code, NULL, pair_sleep, NULL, NULL};
+    wf_oauth_pair_hooks hooks = {pair_on_code, pair_cancel, pair_sleep, NULL, NULL};
     wf_xrpc_client *client = wf_xrpc_client_new(j->service);
     wf_status st;
 

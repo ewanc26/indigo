@@ -10,6 +10,7 @@ adds its entry under `## [Unreleased]
 
 ### Fixed
 
+- Pressing START while a pairing sign-in was waiting no longer hangs until the pairing expires. ([#166](https://github.com/ewanc26/indigo/issues/166))
 - A power cut while the session file was being replaced no longer loses the session. ([#166](https://github.com/ewanc26/indigo/issues/166))
 
 ### Security
