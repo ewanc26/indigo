@@ -2,15 +2,19 @@
 
 All notable changes to Indigo are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Every pull request
-adds its entry under `## [Unreleased]`, linking itself. A release PR renames
-that section to the version, and the Release workflow publishes that section
-as the release notes.
-
-## [Unreleased]
+adds its entry under `## [Unreleased]
 
 ### Changed
 
 - The Wolfram pin moves from v0.49.0 to v0.57.0, the newest Wolfram release, in CI, the release check and the flow check. ([#157](https://github.com/ewanc26/indigo/issues/157))
+
+### Fixed
+
+- A power cut while the session file was being replaced no longer loses the session. ([#166](https://github.com/ewanc26/indigo/issues/166))
+
+### Security
+
+- Signing out now deletes the `.tmp` and `.bad` copies of the session file, which could still hold tokens. ([#166](https://github.com/ewanc26/indigo/issues/166))
 
 ## [0.21.0] - 2026-11-28
 

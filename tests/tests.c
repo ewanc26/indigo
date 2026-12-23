@@ -2558,6 +2558,41 @@ test_session_store(void)
     CHECK(indigo_session_store_load(path, &out) == INDIGO_STORE_MISSING);
     CHECK(indigo_session_store_clear(path) == INDIGO_STORE_OK); /* idempotent */
 
+    /* A power cut between removing the old file and renaming the new one
+     * leaves only the temporary, which the next load puts back. */
+    {
+        char part[128], aside[128];
+        FILE *side;
+
+        snprintf(part, sizeof part, "%s.tmp", path);
+        snprintf(aside, sizeof aside, "%s.bad", path);
+        CHECK(indigo_session_store_save(path, &in) == INDIGO_STORE_OK);
+        CHECK(rename(path, part) == 0);
+        CHECK(indigo_session_store_load(path, &out) == INDIGO_STORE_OK);
+        CHECK(strcmp(out.session, in.session) == 0);
+
+        /* A stale temporary never overrides a whole file. */
+        side = fopen(part, "wb");
+        CHECK(side != NULL);
+        if (side) {
+            fputs("half", side);
+            fclose(side);
+        }
+        CHECK(indigo_session_store_load(path, &out) == INDIGO_STORE_OK);
+
+        /* Sign-out leaves no copy of the tokens behind. */
+        side = fopen(aside, "wb");
+        CHECK(side != NULL);
+        if (side) {
+            fputs("old token", side);
+            fclose(side);
+        }
+        CHECK(indigo_session_store_clear(path) == INDIGO_STORE_OK);
+        CHECK((side = fopen(part, "rb")) == NULL);
+        CHECK((side = fopen(aside, "rb")) == NULL);
+        CHECK(indigo_session_store_load(path, &out) == INDIGO_STORE_MISSING);
+    }
+
     /* A corrupt file is recoverable and kept aside rather than destroyed. */
     FILE *f = fopen(path, "wb");
     CHECK(f != NULL);

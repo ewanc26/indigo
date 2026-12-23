@@ -9,7 +9,8 @@
  * homebrew: the SD card has no permissions to enforce and an obfuscation key
  * stored beside the file would only imply protection that is not there. It is
  * written atomically, holds the minimum needed to resume, and is deleted by
- * sign-out.
+ * sign-out, along with any `.tmp` or `.bad` copy. Anyone who can read the card
+ * can use the session.
  */
 indigo_store_status indigo_session_store_save(const char *path,
                                               const indigo_saved_session *s);

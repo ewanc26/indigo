@@ -794,7 +794,9 @@ handle_events(indigo_app *app)
             indigo_app_sign_in_failed(app, indigo_failure_message(ev.failure));
             break;
         case INDIGO_SESSION_EVENT_SIGNED_OUT:
-            indigo_app_signed_out(app, "Signed out.");
+            indigo_app_signed_out(app, ev.failure == WF_FAIL_NONE
+                                           ? "Signed out."
+                                           : "Signed out. The card may still hold the session.");
             /* The decoded images and their GPU textures are not the
              * signed-out account's to keep, and on a shared device they are
              * a record of who was signed in before. The timeline cache is the

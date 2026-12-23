@@ -386,9 +386,15 @@ indigo_session_do_logout(void)
     memset(&g_session.chat, 0, sizeof g_session.chat);
     memset(&g_session.requests, 0, sizeof g_session.requests);
     memset(&g_session.chat_thread, 0, sizeof g_session.chat_thread);
-    indigo_session_store_clear(g_session.path);
-    indigo_log_info("signed out");
-    indigo_session_publish(INDIGO_SESSION_EVENT_SIGNED_OUT, WF_FAIL_NONE, NULL);
+    const bool cleared =
+        indigo_session_store_clear(g_session.path) == INDIGO_STORE_OK;
+    if (!cleared) {
+        indigo_log_warn("signed out, but the session file could not be deleted");
+    } else {
+        indigo_log_info("signed out");
+    }
+    indigo_session_publish(INDIGO_SESSION_EVENT_SIGNED_OUT,
+                           cleared ? WF_FAIL_NONE : WF_FAIL_OTHER, NULL);
 }
 
 bool

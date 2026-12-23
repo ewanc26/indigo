@@ -11,7 +11,8 @@
 
 /* Write `len` bytes of `data` to `path` by way of `path.tmp` and a rename, so
  * the old file stays whole until the new one is complete. FAT will not rename
- * over an existing file on every libc, so the target is removed first. */
+ * over an existing file on every libc; there the target is removed first, and
+ * a power cut in that gap leaves only `path.tmp` (see indigo_file_recover). */
 indigo_store_status indigo_file_write_atomic(const char *path, const void *data, size_t len);
 
 /* Read `path` into `buf`, at most `cap` bytes, storing the count in `*len`.
@@ -28,5 +29,13 @@ void indigo_file_set_aside(const char *path);
 /* Delete `path`. A file that is already gone is fine; one that is still there
  * afterwards is INDIGO_STORE_IO. */
 indigo_store_status indigo_file_remove(const char *path);
+
+/* If `path` is absent but `path.tmp` exists, rename it into place. Call before
+ * reading a file that must survive a power cut; the codec still has to reject a
+ * half-written one. */
+void indigo_file_recover(const char *path);
+
+/* Delete `path` and its `.tmp` and `.bad` copies, for files holding secrets. */
+indigo_store_status indigo_file_remove_all(const char *path);
 
 #endif
