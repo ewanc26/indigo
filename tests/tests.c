@@ -2534,6 +2534,53 @@ test_session_codec(void)
     CHECK(out.service[0] == '\0' && out.session[0] == '\0');
 }
 
+static const indigo_cmd *
+find_qr(const indigo_canvas *c)
+{
+    for (size_t i = 0; i < c->count; i++) {
+        if (c->cmds[i].kind == INDIGO_CMD_QR) {
+            return &c->cmds[i];
+        }
+    }
+    return NULL;
+}
+
+static void
+test_pairing_qr(void)
+{
+    static indigo_app app;
+    static indigo_canvas top, bottom;
+    indigo_input input = {0};
+    char url[300];
+
+    indigo_app_init(&app);
+    indigo_app_set_pairing(&app, "https://node.example.org/pair/ABCD-1234", "ABCD-1234");
+    CHECK(app.signin.qr_size > 0);
+    indigo_layout_build(&app, &input, &top, &bottom);
+    const indigo_cmd *qr = find_qr(&top);
+    CHECK(qr != NULL && !top.overflow);
+    /* At least three pixels a module, quiet zone included, on a 240px screen. */
+    CHECK(qr && qr->w >= 3.0f);
+    CHECK(qr && (app.signin.qr_size + 8) * (int) qr->w <= INDIGO_TOP_HEIGHT);
+    CHECK(!bottom.overflow);
+
+    /* The longest address a code holds is 271 bytes; past that it is typed. */
+    memset(url, 'a', sizeof url);
+    memcpy(url, "https://", 8);
+    url[271] = '\0';
+    indigo_app_set_pairing(&app, url, "CODE");
+    CHECK(app.signin.qr_size == WF_QR_MAX_SIZE);
+    url[271] = 'a';
+    url[272] = '\0';
+    indigo_app_set_pairing(&app, url, "CODE");
+    CHECK(app.signin.qr_size == 0);
+    indigo_layout_build(&app, &input, &top, &bottom);
+    CHECK(find_qr(&top) == NULL && !bottom.overflow);
+
+    indigo_app_set_pairing(&app, "", "");
+    CHECK(app.signin.qr_size == 0 && app.signin.pair_url[0] == '\0');
+}
+
 static void
 test_session_store(void)
 {
@@ -8440,6 +8487,7 @@ main(void)
     test_signin_targets_spaced();
     test_session_codec();
     test_session_store();
+    test_pairing_qr();
     test_settings_defaults_and_clamp();
     test_settings_codec();
     test_settings_store();

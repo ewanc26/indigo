@@ -1272,6 +1272,7 @@ main(int argc, char **argv)
         indigo_app_update(&app, &input);
         handle_requests(&app);
         handle_events(&app);
+        indigo_app_set_pairing(&app, indigo_session_pair_url(), indigo_session_pair_code());
         handle_update(&app);
         /* Only on a change, so an idle compose screen costs no card writes.
          * The copy is updated even when the write fails: retrying every frame

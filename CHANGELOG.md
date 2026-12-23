@@ -2,10 +2,19 @@
 
 All notable changes to Indigo are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Every pull request
-adds its entry under `## [Unreleased]
+adds its entry under `## [Unreleased]`, linking itself. A release PR renames
+that section to the version, and the Release workflow publishes that section
+as the release notes.
+
+## [Unreleased]
+
+### Added
+
+- Pairing sign-in shows its address as a QR code on the top screen, with the address and pair code below, so you can scan it instead of typing it. It has not been tried on a console yet. ([#166](https://github.com/ewanc26/indigo/issues/166))
 
 ### Changed
 
+- App-password sign-in is labelled legacy. It still works, and nobody is signed out. ([#166](https://github.com/ewanc26/indigo/issues/166))
 - The Wolfram pin moves from v0.49.0 to v0.57.0, the newest Wolfram release, in CI, the release check and the flow check. ([#157](https://github.com/ewanc26/indigo/issues/157))
 
 ### Fixed

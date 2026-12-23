@@ -7,23 +7,25 @@ build_top_signin(const indigo_app *app, indigo_canvas *c)
 {
     const indigo_signin *s = &app->signin;
 
+    /* The code gets the whole screen: every pixel of module size helps a phone
+     * camera. The instructions are on the bottom screen. */
+    if (s->qr_size > 0) {
+        unsigned modules = (unsigned) s->qr_size;
+        unsigned px = INDIGO_TOP_HEIGHT / (modules + 8);
+        float side = (float) ((modules + 8) * px);
+
+        indigo_canvas_qr(c, (float) (int) ((INDIGO_TOP_WIDTH - side) / 2.0f),
+                         (float) (int) ((INDIGO_TOP_HEIGHT - side) / 2.0f),
+                         px, modules, s->qr);
+        return;
+    }
+
     indigo_canvas_text(c, 18, 98, 0.8f, COL_TEXT, "Sign in");
     indigo_canvas_text(c, 18, 126, 0.6f, COL_TEXT_DIM,
                        "Empty password = browser sign-in.");
     indigo_canvas_text(c, 18, 144, 0.6f, COL_TEXT_DIM,
                        "The PDS handles your password + MFA.");
 
-#if defined(__3DS__)
-    if (indigo_session_pair_url()[0]) {
-        const char *url = indigo_session_pair_url();
-        const char *code = indigo_session_pair_code();
-        indigo_canvas_text(c, 18, 166, 0.55f, COL_TEXT_SOFT,
-                           "Open on your phone/computer:");
-        indigo_layout_text_fitted(c, 18, 182, 0.45f, COL_TEXT, 364.0f, url);
-        indigo_canvas_text(c, 18, 196, 0.55f, COL_TEXT_SOFT,
-                           "Pair code: %s", code);
-    } else
-#endif
     if (s->status[0]) {
         indigo_layout_text_fitted(c, 18, 172, 0.65f,
                                   s->status_is_error ? COL_ERROR : COL_TEXT_SOFT,
@@ -846,6 +848,12 @@ indigo_layout_build_top(const indigo_app *app, indigo_canvas *c)
         return;
     default:
         break;
+    }
+
+    /* A pairing code takes the whole screen, header included. */
+    if (app->screen == INDIGO_SCREEN_SIGNIN && app->signin.qr_size > 0) {
+        build_top_signin(app, c);
+        return;
     }
 
     indigo_canvas_rect(c, 0, 0, INDIGO_TOP_WIDTH, 46, COL_BAR);
