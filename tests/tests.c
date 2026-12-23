@@ -2599,6 +2599,9 @@ test_oauth_client_metadata(void)
     json[n] = '\0';
     CHECK(strstr(json, "\"scope\": \"atproto ") != NULL);
     CHECK(strstr(json, "blob:image/*") != NULL);
+    /* The paths the shared relay contract names (docs/OAUTH.md). */
+    CHECK(strstr(json, "https://croft.click/oauth/indigo/client-metadata.json") != NULL);
+    CHECK(strstr(json, "https://croft.click/oauth/indigo/callback") != NULL);
     CHECK(strstr(json, "transition:") == NULL);
     CHECK(strstr(json, "\"token_endpoint_auth_method\": \"none\"") != NULL);
     CHECK(strstr(json, "\"dpop_bound_access_tokens\": true") != NULL);
@@ -2631,7 +2634,7 @@ test_session_store(void)
     /* A power cut between removing the old file and renaming the new one
      * leaves only the temporary, which the next load puts back. */
     {
-        char part[128], aside[128];
+        char part[300], aside[300];
         FILE *side;
 
         snprintf(part, sizeof part, "%s.tmp", path);
