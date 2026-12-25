@@ -19,6 +19,7 @@ as the release notes.
 
 ### Fixed
 
+- Rebuilding the certificate bundle now stops, leaving the old one in place, if a wanted root has gone from the source. Before, it wrote a bundle without that root. The README now says what TLS Indigo uses, and that it has no post-quantum key exchange. ([#163](https://github.com/ewanc26/indigo/issues/163))
 - Pressing START while a pairing sign-in was waiting no longer hangs until the pairing expires. ([#166](https://github.com/ewanc26/indigo/issues/166))
 - A power cut while the session file was being replaced no longer loses the session. ([#166](https://github.com/ewanc26/indigo/issues/166))
 

@@ -258,7 +258,7 @@ src/
 ├── store/        session and settings codecs, atomic stores on sdmc
 └── util/         logging (file + stderr) and small helpers
 
-romfs/            cacert.pem, curated by tools/make_cabundle.py
+romfs/            cacert.pem, curated by tools/make_cabundle.py (checked by tests/test_cabundle.py)
 ```
 
 Keep modules responsibility-focused.

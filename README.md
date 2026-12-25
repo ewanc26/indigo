@@ -117,6 +117,12 @@ citro3d/citro2d provide the GPU-backed rendering layer. Wolfram provides the pro
 
 Do not introduce SDL merely to make Indigo resemble Cobalt. A 3DS-specific application is the point.
 
+### TLS and certificates
+
+HTTPS goes over TLS 1.2, using curl and devkitPro's mbedTLS (2.28.8 when last checked, 25 December 2026). The roots Indigo trusts are a short list in [`tools/make_cabundle.py`](tools/make_cabundle.py), shipped as `romfs/cacert.pem`. Each operator on that list has at least one P-384 or RSA 3072+ root, so servers that move off P-256 certificate authorities still have a root to chain to, as long as they stay with one of those operators. That mbedTLS build has P-384, SHA-384 and RSA enabled. `make test` checks the bundle; it does not test a handshake.
+
+**Known limit:** there is no TLS 1.3 and no post-quantum (ML-KEM) key exchange in that mbedTLS build, so neither does Indigo. A server that required either could not be reached.
+
 ## Cobalt relationship
 
 Cobalt and Indigo share the same broad goal: putting native Bluesky clients on hardware that was never designed for Bluesky.
