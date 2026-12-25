@@ -117,6 +117,14 @@ citro3d/citro2d provide the GPU-backed rendering layer. Wolfram provides the pro
 
 Do not introduce SDL merely to make Indigo resemble Cobalt. A 3DS-specific application is the point.
 
+### TLS and certificates
+
+HTTPS goes over TLS 1.2, using curl and devkitPro's mbedTLS (2.28.8 when last checked, 25 December 2026). The roots Indigo trusts are a short list in [`tools/make_cabundle.py`](tools/make_cabundle.py), shipped as `romfs/cacert.pem`. Each operator on that list has at least one P-384 or RSA 3072+ root, so servers that move off P-256 certificate authorities still have a root to chain to, as long as they stay with one of those operators. That mbedTLS build has P-384, SHA-384 and RSA enabled. `make test` checks the bundle's format, names and key strength, not where the certificates came from, and it does not test a handshake.
+
+**Rebuilding the bundle currently stops.** Mozilla's list of 3 December 2026 no longer has `DigiCert Global Root CA` or `GTS Root R2`, which the committed bundle still trusts. The script writes nothing until it is decided whether to drop them ([#163](https://github.com/ewanc26/indigo/issues/163)).
+
+**Known limit:** there is no TLS 1.3 and no post-quantum (ML-KEM) key exchange in that mbedTLS build, so neither does Indigo. A server that required either could not be reached.
+
 ## Cobalt relationship
 
 Cobalt and Indigo share the same broad goal: putting native Bluesky clients on hardware that was never designed for Bluesky.
@@ -206,7 +214,7 @@ Indigo looks for Wolfram at `../wolfram/build-3ds` by default. Set `WOLFRAM_ROOT
 | `make run` | Print the SD-card installation path |
 | `make run-emu` | Build, then launch the `.3dsx` in an emulator (`EMU=` selects it) |
 | `tools/emu-shot.sh FILE.3dsx` | Screenshot the emulator window on macOS (see [Capturing the emulator window](#capturing-the-emulator-window)) |
-| `make test` | Host unit tests (ASan + UBSan, warnings are errors); no devkitARM needed |
+| `make test` | Host unit tests (ASan + UBSan, warnings are errors), then the certificate bundle check (`python3` and `openssl`); no devkitARM needed |
 | `make warnings` | Warnings-as-errors sweep of every host-portable source |
 | `make snapshots` | Render PNGs of both screens to `build-host/snapshots/` |
 | `make e2e` | Host end-to-end against a mock PDS (needs a host Wolfram build); drives the real session worker |
