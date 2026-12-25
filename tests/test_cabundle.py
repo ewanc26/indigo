@@ -27,7 +27,7 @@ def check(ok, what):
 
 def build(source, out):
     return subprocess.run([sys.executable, str(SCRIPT), str(source), str(out)],
-                          capture_output=True, text=True).returncode
+                          capture_output=True, text=True)
 
 
 def strong(pem):
@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # Rebuilding from the committed file gives it back byte for byte, so its
     # names, fingerprints and order match the script's list.
-    check(build(BUNDLE, out) == 0, "rebuilding from the committed bundle fails")
+    check(build(BUNDLE, out).returncode == 0, "rebuilding from the committed bundle fails")
     check(out.exists() and out.read_text(encoding="utf-8") == committed,
           "committed bundle differs from what the script writes")
 
@@ -56,9 +56,14 @@ with tempfile.TemporaryDirectory() as tmp:
     short = tmp / "short.pem"
     short.write_text(committed.replace(blocks[0][1], ""), encoding="utf-8")
     out.write_text("previous bundle\n", encoding="utf-8")
-    check(build(short, out) != 0, "a missing root is not an error")
+    result = build(short, out)
+    check(result.returncode != 0 and blocks[0][0] in result.stderr,
+          "a missing root is not an error that names it")
     check(out.read_text(encoding="utf-8") == "previous bundle\n",
           "a missing root still overwrites the bundle")
+
+check(all(name.startswith(OPERATORS) for name, _ in blocks),
+      "a root belongs to an operator that OPERATORS does not list")
 
 for operator in OPERATORS:
     check(any(strong(pem) for name, pem in blocks if name.startswith(operator)),
