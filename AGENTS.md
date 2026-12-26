@@ -817,6 +817,7 @@ Before editing:
 After editing:
 
 - run the build when the toolchain is available;
+- build incrementally, using compile and build caching so only what changed is rebuilt; a failed step never restarts the whole build from scratch, so fix that step and resume;
 - run relevant tests;
 - inspect the diff;
 - update AGENTS.md when architecture changes;
