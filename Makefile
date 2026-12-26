@@ -232,6 +232,11 @@ all: $(OUTPUT).3dsx
 # executable; without them the recursive make has no targets.
 $(OUTPUT).3dsx : $(OUTPUT).elf $(_3DSXDEPS)
 
+# 3dsxtool packs everything in romfs/ but nothing above watches it, so a new
+# trust store has to be named for the .3dsx to be repacked. A file deleted from
+# romfs/ still goes unnoticed.
+$(OUTPUT).3dsx : $(wildcard $(TOPDIR)/$(ROMFS)/*)
+
 $(OUTPUT).elf : $(OFILES)
 
 # 3ds_rules' %.smdh rule gives smdhtool only the 48x48 icon, and smdhtool then
