@@ -67,6 +67,7 @@ test: $(HOST_OUT)/tests
 	@# shell allows, which made the result depend on what invoked make rather
 	@# than on the code. Raised here, and ignored where the hard limit is lower.
 	@( ulimit -s 65536 2>/dev/null || true; $(HOST_OUT)/tests )
+	@python3 tests/test_cabundle.py
 
 # One rule per Wolfram source: build-host/wf_update_ed25519.o from src/update/ed25519.c.
 define WOLFRAM_OBJ_RULE

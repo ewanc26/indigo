@@ -53,13 +53,15 @@ def main():
     for m in CERT.finditer(text):
         cn, fp = describe(m.group(0))
         found[cn] = (fp, m.group(0))
+    # Mozilla does drop roots. Stop rather than ship a bundle without one; take
+    # the name out of WANTED if losing it is intended.
     missing = [n for n in WANTED if n not in found]
-    chunks = [f"# {n}\n# SHA-256 {found[n][0]}\n{found[n][1]}" for n in WANTED if n in found]
+    if missing:
+        sys.exit("not in source bundle, nothing written: " + ", ".join(missing))
+    chunks = [f"# {n}\n# SHA-256 {found[n][0]}\n{found[n][1]}" for n in WANTED]
     with open(out, "w", encoding="utf-8") as f:
         f.write("".join(chunks))
     print(f"wrote {len(chunks)} roots to {out}")
-    if missing:
-        print("not in source bundle:", ", ".join(missing), file=sys.stderr)
 
 
 main()
