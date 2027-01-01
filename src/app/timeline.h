@@ -137,6 +137,7 @@ typedef struct {
     bool like_pending;
     bool repost_pending;
     indigo_post_mod mod;
+    bool following_author; /* the reader follows who wrote it */
 } indigo_post;
 
 typedef struct {

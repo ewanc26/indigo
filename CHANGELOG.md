@@ -19,6 +19,9 @@ as the release notes.
 
 ### Fixed
 
+- A muted word set to skip accounts you follow now leaves their posts in your feeds. ([#170](https://github.com/ewanc26/indigo/issues/170))
+- The Wolfram pin moves from v0.57.0 to v0.61.0. Handle and identity lookups no longer carry your access token. ([#170](https://github.com/ewanc26/indigo/issues/170))
+
 - Pressing START while a pairing sign-in was waiting no longer hangs until the pairing expires. ([#166](https://github.com/ewanc26/indigo/issues/166))
 - A power cut while the session file was being replaced no longer loses the session. ([#166](https://github.com/ewanc26/indigo/issues/166))
 

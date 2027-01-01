@@ -22,6 +22,8 @@ indigo_failure_message(wf_failure_kind f)
         return "The service sent a reply Indigo could not read.";
     case WF_FAIL_NOT_READY:
         return "Networking is not available in this build.";
+    case WF_FAIL_NO_ENDPOINT:
+        return "The server does not support this.";
     case WF_FAIL_OTHER:
         break;
     }
