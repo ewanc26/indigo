@@ -72,7 +72,9 @@ indigo_prefs_post_is_hidden(const indigo_prefs *prefs, const indigo_post *post,
             tags[tag_count++] = post->facets[i].target;
         }
     }
-    return indigo_prefs_text_is_muted(prefs, post->text, tags, tag_count);
+    /* A word can be set to spare accounts the reader follows. */
+    return wf_muted_list_match(&prefs->muted, post->text, tags, (size_t) tag_count,
+                               post->following_author);
 }
 
 unsigned

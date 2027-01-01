@@ -5933,6 +5933,16 @@ test_prefs(void)
     snprintf(post.facets[0].target, sizeof post.facets[0].target, "spoilers");
     CHECK(indigo_prefs_post_is_hidden(&p, &post, true));
 
+    /* A word set to spare followed accounts hides only the others' posts; an
+     * ordinary word still hides both. */
+    CHECK(wf_muted_list_add(&p.muted, "nothing", true, false, true, NULL));
+    post.facet_count = 0;
+    CHECK(indigo_prefs_post_is_hidden(&p, &post, true));
+    post.following_author = true;
+    CHECK(!indigo_prefs_post_is_hidden(&p, &post, true));
+    CHECK(wf_muted_list_add(&p.muted, "see", true, false, false, NULL));
+    CHECK(indigo_prefs_post_is_hidden(&p, &post, true));
+
     /* Loading from the server's preferences: the list, the home feed's
      * hide-reposts, and an expired mute left out. */
     {

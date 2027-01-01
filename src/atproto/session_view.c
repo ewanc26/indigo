@@ -145,6 +145,7 @@ indigo_session_fill_post(const wf_agent_post_view *pv, indigo_post *out)
     }
     snprintf(out->uri, sizeof out->uri, "%s", pv->uri);
     snprintf(out->cid, sizeof out->cid, "%s", pv->cid);
+    out->following_author = pv->author_following != NULL;
     indigo_copy_utf8(out->handle, sizeof out->handle, pv->author.handle);
     indigo_copy_utf8(out->display_name, sizeof out->display_name, pv->author.display_name);
     indigo_media_cdn_url(out->avatar, sizeof out->avatar, pv->author.avatar, INDIGO_CDN_AVATAR);
