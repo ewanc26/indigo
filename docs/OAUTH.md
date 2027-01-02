@@ -44,8 +44,10 @@ Nothing in it is built or deployed yet
 proposed client metadata, to be hosted at its own `client_id` on croft.click.
 It is not hosted yet. It asks for no `transition:` scope: one scope for each
 call and record type Indigo uses, and `blob:image/*` for picture uploads. The
-list was drawn up from the call sites in `src/` and Wolfram v0.57.0, and has
-not been tried against a server. A new call needs a new scope here.
+list was drawn up from the call sites in `src/` and Wolfram v0.57.0. Indigo
+pins Wolfram v0.61.0 ([`wolfram.ref`](../wolfram.ref)), and the list has not
+been checked against that version or tried against a server. A new call needs a
+new scope here.
 
 ## What the card holds
 
@@ -66,11 +68,15 @@ phone has scanned a console screen yet.
 
 ## Not done
 
-1. Wolfram v0.57.0 leaves its OAuth client out of the 3DS build, and Indigo does
-   not carry its own protocol code. [wolfram#411](https://github.com/ewanc26/wolfram/pull/411)
-   builds it for the 3DS, lets a `wf_agent` run on the session and corrects the
-   DPoP clock from the server's time. It is not merged or released, and nothing
-   in it has run on a console.
+1. Wolfram v0.61.0, which Indigo pins, builds its OAuth client for the 3DS
+   (`WOLFRAM_BUILD_OAUTH_CLIENT` is on for `WOLFRAM_BUILD_3DS` in its
+   `CMakeLists.txt`). That came in [wolfram#411](https://github.com/ewanc26/wolfram/pull/411),
+   merged on 24 December 2026, with the pieces that make a console sign-in
+   possible: the handle-first sign-in in `wolfram/oauth/signin.h`, the DPoP clock
+   correction from the server's `Date` header, and `wf_agent_set_oauth`, which
+   runs a `wf_agent` on an OAuth session. Nothing in it has run on a console.
+   Indigo does not yet call any of it: its only OAuth use is the node pairing
+   client, `wf_oauth_pair_run`, which is a different flow.
 2. On-device keys wait for an audit of the 3DS random source to finish.
 3. Wolfram's connect timeout is fixed at ten seconds, which may be short for a
    first TLS handshake on an old console.
@@ -80,4 +86,5 @@ phone has scanned a console screen yet.
    checking against a real session with this many scopes.
 
 The Wii U client does not share Indigo's code. What both can share is Wolfram's
-OAuth client and QR encoder, once a release builds the client for consoles.
+OAuth client and QR encoder. The client is built for the Wii U and the 3DS from
+Wolfram v0.61.0.
